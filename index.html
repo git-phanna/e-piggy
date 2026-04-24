@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Piggy — Save with Purpose</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:             #0a0a0a;
+      --surface:        #111111;
+      --surface-2:      #1a1a1a;
+      --border:         #222222;
+      --emerald:        #10b981;
+      --emerald-light:  #34d399;
+      --emerald-dark:   #059669;
+      --emerald-glow:   rgba(16, 185, 129, 0.22);
+      --text:           #f0f0f0;
+      --text-muted:     #6b7280;
+      --text-dim:       #2e2e2e;
+      --red:            #ef4444;
+      --red-glow:       rgba(239, 68, 68, 0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Header ── */
+    header {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 36px 24px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+    .logo span { color: var(--emerald); }
+
+    .tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      padding-bottom: 3px;
+    }
+
+    /* ── Main ── */
+    main {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 28px 24px 100px;
+    }
+
+    /* ── Add Goal Card ── */
+    .add-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 36px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .form-group label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-glow);
+    }
+
+    input.error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red-glow);
+    }
+
+    input::placeholder { color: #333; }
+
+    /* remove number arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .btn-create {
+      background: var(--emerald);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      align-self: flex-end;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+    .btn-create:hover {
+      background: var(--emerald-light);
+      box-shadow: 0 0 20px var(--emerald-glow);
+    }
+    .btn-create:active { transform: scale(0.97); }
+
+    /* ── Section header ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 52px 24px;
+      text-align: center;
+    }
+
+    .empty-icon { font-size: 36px; display: block; margin-bottom: 10px; }
+
+    .empty p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ── Goals list ── */
+    .goals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Goal card ── */
+    .goal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .goal-body { flex: 1; min-width: 0; }
+
+    .pig-wrap {
+      flex-shrink: 0;
+      width: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pig-liquid {
+      transition: clip-path 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .goal-card:hover { box-shadow: 0 4px 28px rgba(0,0,0,0.5); }
+
+    .goal-card.complete {
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.07);
+    }
+
+    .goal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .goal-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+
+    .goal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-active   { background: rgba(16,185,129,0.1); color: var(--emerald); }
+    .badge-complete { background: rgba(16,185,129,0.18); color: var(--emerald-light); }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 2px 5px;
+      line-height: 1;
+      transition: color 0.2s, background 0.2s;
+    }
+    .btn-del:hover {
+      color: var(--red);
+      background: var(--red-glow);
+    }
+
+    /* amounts */
+    .amounts {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .saved {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .sep   { font-size: 16px; color: var(--text-dim); }
+
+    .target {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: -0.02em;
+    }
+
+    .pct {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    /* progress */
+    .track {
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald-glow);
+      transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* contribution row */
+    .contrib-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .contrib-row input { flex: 1; }
+
+    .btn-add {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-add:hover {
+      background: var(--emerald);
+      color: #000;
+      border-color: var(--emerald);
+      box-shadow: 0 0 14px var(--emerald-glow);
+    }
+    .btn-add:active { transform: scale(0.97); }
+
+    /* complete message */
+    .complete-msg {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--emerald);
+      padding: 6px 0 2px;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--surface);
+      border: 1px solid var(--emerald);
+      box-shadow: 0 0 32px var(--emerald-glow), 0 10px 40px rgba(0,0,0,0.7);
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+    }
+    footer b { color: var(--emerald); font-weight: 700; }
+
+    /* ── Responsive ── */
+    @media (max-width: 460px) {
+      .form-row    { flex-direction: column; }
+      .btn-create  { width: 100%; }
+      .saved       { font-size: 24px; }
+      header       { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .pig-wrap    { width: 74px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">E-<span>Piggy</span></div>
+  <p class="tagline">Save with purpose. Watch it grow.</p>
+</header>
+
+<main>
+
+  <!-- Add Goal -->
+  <div class="add-card">
+    <p class="card-label">New Savings Goal</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inp-name">Goal Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. New Laptop, Trip to Japan" maxlength="40">
+      </div>
+      <div class="form-group">
+        <label for="inp-target">Target Amount ($)</label>
+        <input type="number" id="inp-target" placeholder="e.g. 1500" min="1">
+      </div>
+      <button class="btn-create" onclick="addGoal()">+ Create</button>
+    </div>
+  </div>
+
+  <!-- Goals -->
+  <div class="section-header">
+    <span class="section-title">My Goals</span>
+    <span class="pill" id="goal-count">0 goals</span>
+  </div>
+
+  <div id="goals-list"></div>
+
+</main>
+
+<footer><b>E-Piggy</b> &nbsp;·&nbsp; Your money, your goals.</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── Storage ── */
+  const KEY = 'epiggy_goals';
+  const load = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+  const save = (g) => localStorage.setItem(KEY, JSON.stringify(g));
+
+  /* ── Add goal ── */
+  function addGoal() {
+    const nameEl   = document.getElementById('inp-name');
+    const targetEl = document.getElementById('inp-target');
+    const name     = nameEl.value.trim();
+    const target   = parseFloat(targetEl.value);
+    let ok = true;
+
+    if (!name)            { markError(nameEl);   ok = false; }
+    if (!target || target <= 0) { markError(targetEl); ok = false; }
+    if (!ok) return;
+
+    const goals = load();
+    goals.unshift({ id: Date.now(), name, target, saved: 0 });
+    save(goals);
+    nameEl.value   = '';
+    targetEl.value = '';
+    render();
+  }
+
+  /* ── Contribute ── */
+  function contribute(id) {
+    const el     = document.getElementById('c' + id);
+    const amount = parseFloat(el.value);
+    if (!amount || amount <= 0) { markError(el); return; }
+
+    const goals = load();
+    const g     = goals.find(x => x.id === id);
+    if (!g) return;
+
+    const prevPct = pct(g);
+    g.saved = Math.min(+(g.saved + amount).toFixed(2), g.target);
+    save(goals);
+    el.value = '';
+    render();
+    milestone(g.name, prevPct, pct(g));
+  }
+
+  /* ── Delete goal ── */
+  function deleteGoal(id) {
+    save(load().filter(g => g.id !== id));
+    render();
+  }
+
+  /* ── Helpers ── */
+  const pct = (g) => Math.min(Math.floor((g.saved / g.target) * 100), 100);
+
+  const fmt = (n) => (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  function markError(el) {
+    el.classList.add('error');
+    el.focus();
+    setTimeout(() => el.classList.remove('error'), 1200);
+  }
+
+  /* ── Milestones ── */
+  const MILESTONES = [
+    { at: 100, emoji: '🎉', msg: (n) => `Goal complete! "${n}" is fully funded!` },
+    { at: 75,  emoji: '🔥', msg: (n) => `75% saved on "${n}" — almost there!` },
+    { at: 50,  emoji: '⚡', msg: (n) => `Halfway to "${n}" — keep it up!` },
+    { at: 25,  emoji: '✅', msg: (n) => `25% saved toward "${n}" — great start!` },
+  ];
+
+  function milestone(name, prev, next) {
+    for (const m of MILESTONES) {
+      if (prev < m.at && next >= m.at) {
+        toast(`${m.emoji}  ${m.msg(name)}`);
+        break;
+      }
+    }
+  }
+
+  /* ── Toast ── */
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+  }
+
+  /* ── Enter key ── */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const id = document.activeElement?.id;
+    if (id === 'inp-name' || id === 'inp-target') { addGoal(); return; }
+    if (id?.startsWith('c')) { contribute(parseInt(id.slice(1))); }
+  });
+
+  /* ── Pig SVG ── */
+  function pigSVG(id, p) {
+    const s       = 'rgba(255,255,255,0.13)';   // stroke color
+    const fb      = 'rgba(255,255,255,0.03)';   // shape fill base
+    const textClr = p > 45 ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.3)';
+    const glow    = p === 100 ? 'drop-shadow(0 0 7px rgba(16,185,129,0.85))' : '';
+    return `
+    <svg viewBox="0 0 110 96" width="96" height="84" style="display:block;filter:${glow}">
+      <defs>
+        <clipPath id="pc${id}">
+          <ellipse cx="46" cy="60" rx="34" ry="26"/>
+          <circle  cx="78" cy="44" r="16"/>
+        </clipPath>
+      </defs>
+      <!-- Liquid fill — starts empty, JS animates to actual level -->
+      <g clip-path="url(#pc${id})">
+        <rect class="pig-liquid" data-pct="${p}"
+              x="0" y="0" width="110" height="96"
+              style="clip-path:inset(100% 0 0 0)"
+              fill="rgba(16,185,129,0.48)"/>
+      </g>
+      <!-- Outlines drawn on top of fill -->
+      <ellipse cx="46" cy="60" rx="34" ry="26" fill="${fb}" stroke="${s}" stroke-width="1.5"/>
+      <circle  cx="78" cy="44" r="16"          fill="${fb}" stroke="${s}" stroke-width="1.5"/>
+      <ellipse cx="84" cy="31" rx="6"  ry="4"  fill="${fb}" stroke="${s}" stroke-width="1.5"/>
+      <ellipse cx="91" cy="48" rx="7"  ry="5"  fill="${fb}" stroke="${s}" stroke-width="1.5"/>
+      <circle  cx="88" cy="47" r="1.4" fill="rgba(255,255,255,0.2)"/>
+      <circle  cx="94" cy="47" r="1.4" fill="rgba(255,255,255,0.2)"/>
+      <circle  cx="75" cy="39" r="2"   fill="rgba(255,255,255,0.45)"/>
+      <rect x="39" y="31" width="13" height="3.5" rx="1.8" fill="rgba(255,255,255,0.2)"/>
+      <path d="M 12 54 Q 2 48 4 58 Q 6 68 0 65"
+            fill="none" stroke="${s}" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="22" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
+      <rect x="35" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
+      <rect x="49" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
+      <rect x="62" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
+      <!-- % label inside body -->
+      <text x="46" y="64" text-anchor="middle" dominant-baseline="middle"
+            font-family="Inter,sans-serif" font-size="11" font-weight="700"
+            fill="${textClr}">${p}%</text>
+    </svg>`;
+  }
+
+  /* ── Render ── */
+  function render() {
+    const goals = load();
+    document.getElementById('goal-count').textContent =
+      goals.length === 1 ? '1 goal' : `${goals.length} goals`;
+
+    const list = document.getElementById('goals-list');
+
+    if (!goals.length) {
+      list.innerHTML = `
+        <div class="empty">
+          <span class="empty-icon">🐷</span>
+          <p>No goals yet.<br>Create your first one above and start saving.</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = goals.map(g => {
+      const p    = pct(g);
+      const done = g.saved >= g.target;
+      return `
+      <div class="goal-card${done ? ' complete' : ''}">
+        <div class="goal-body">
+          <div class="goal-top">
+            <span class="goal-name">${esc(g.name)}</span>
+            <div class="goal-actions">
+              <span class="badge ${done ? 'badge-complete' : 'badge-active'}">${done ? '✓ Done' : 'Active'}</span>
+              <button class="btn-del" onclick="deleteGoal(${g.id})" title="Delete">✕</button>
+            </div>
+          </div>
+          <div class="amounts">
+            <span class="saved">$${fmt(g.saved)}</span>
+            <span class="sep">/</span>
+            <span class="target">$${fmt(g.target)}</span>
+            <span class="pct">${p}%</span>
+          </div>
+          <div class="track"><div class="fill" style="width:${p}%"></div></div>
+          ${done
+            ? `<p class="complete-msg">🎉 Goal reached — well done!</p>`
+            : `<div class="contrib-row">
+                 <input type="number" id="c${g.id}" placeholder="Add amount ($)" min="0.01" step="0.01">
+                 <button class="btn-add" onclick="contribute(${g.id})">+ Add</button>
+               </div>`
+          }
+        </div>
+        <div class="pig-wrap">${pigSVG(g.id, p)}</div>
+      </div>`;
+    }).join('');
+
+    /* Animate pig fill after DOM paints */
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.pig-liquid').forEach(el => {
+          const p = parseInt(el.dataset.pct);
+          el.style.clipPath = `inset(${100 - p}% 0 0 0)`;
+        });
+      });
+    });
+  }
+
+  render();
+</script>
+
+</body>
+</html>

@@ -32,7 +32,36 @@
       color: var(--text);
       min-height: 100vh;
       letter-spacing: -0.02em;
+      position: relative;
+      overflow-x: hidden;
     }
+
+    /* ── Godly-style ambient background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 10%,  rgba(244,154,106,0.37) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 85% 85%,  rgba(16,185,129,0.30)  0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 50% 45%,  rgba(100,60,200,0.17)  0%, transparent 70%);
+    }
+
+    /* subtle grain texture overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    main, header, footer { position: relative; z-index: 1; }
 
     /* ── Header ── */
     header {
@@ -67,9 +96,11 @@
 
     /* ── Add Goal Card ── */
     .add-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(255,248,240,0.06);
+      border: 1px solid rgba(255,220,180,0.12);
       border-radius: 12px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       padding: 22px;
       margin-bottom: 36px;
     }
@@ -204,14 +235,16 @@
 
     /* ── Goal card ── */
     .goal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(255,248,240,0.06);
+      border: 1px solid rgba(255,220,180,0.12);
       border-radius: 12px;
       padding: 20px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
       display: flex;
       align-items: center;
       gap: 18px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     .goal-body { flex: 1; min-width: 0; }
@@ -228,11 +261,42 @@
       transition: clip-path 0.7s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .goal-card:hover { box-shadow: 0 4px 28px rgba(0,0,0,0.5); }
+    /* image-based pig */
+    .pig-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 110px;
+    }
+
+    .pig-img-wrap img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .pig-base {
+      filter: grayscale(1) brightness(0.35);
+      opacity: 0.5;
+    }
+
+    .pig-color {
+      /* clip-path set by JS to reveal from bottom */
+      clip-path: inset(100% 0 0 0);
+      transition: clip-path 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+
+    .goal-card:hover {
+      background: rgba(255,248,240,0.10);
+      box-shadow: 0 4px 28px rgba(0,0,0,0.35);
+    }
 
     .goal-card.complete {
-      border-color: rgba(16, 185, 129, 0.35);
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.07);
+      background: rgba(220,255,240,0.07);
+      border-color: rgba(16,185,129,0.3);
+      box-shadow: 0 0 28px rgba(16,185,129,0.08);
     }
 
     .goal-top {
@@ -370,14 +434,82 @@
       padding: 6px 0 2px;
     }
 
+    /* ── Stats Bar ── */
+    .stats-bar {
+      background: rgba(255,248,240,0.06);
+      border: 1px solid rgba(255,220,180,0.12);
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      display: none; /* hidden until there are goals */
+    }
+
+    .stats-bar.visible { display: block; }
+
+    .stats-row {
+      display: flex;
+      gap: 0;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 0 16px;
+      border-right: 1px solid var(--border);
+    }
+    .stat:first-child { padding-left: 0; }
+    .stat:last-child  { border-right: none; }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text);
+    }
+
+    .stat-value.highlight { color: var(--emerald); }
+
+    .stats-track {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .stats-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald-glow);
+      transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @media (max-width: 460px) {
+      .stat-value { font-size: 16px; }
+      .stat       { padding: 0 10px; }
+    }
+
     /* ── Toast ── */
     .toast {
       position: fixed;
       bottom: 28px;
       left: 50%;
       transform: translateX(-50%) translateY(90px);
-      background: var(--surface);
+      background: rgba(255,248,240,0.08);
       border: 1px solid var(--emerald);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 0 32px var(--emerald-glow), 0 10px 40px rgba(0,0,0,0.7);
       border-radius: 10px;
       padding: 13px 20px;
@@ -438,6 +570,31 @@
         <input type="number" id="inp-target" placeholder="e.g. 1500" min="1">
       </div>
       <button class="btn-create" onclick="addGoal()">+ Create</button>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-label">Total Saved</div>
+        <div class="stat-value highlight" id="stat-saved">$0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Total Target</div>
+        <div class="stat-value" id="stat-target">$0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Goals</div>
+        <div class="stat-value" id="stat-goals">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Overall</div>
+        <div class="stat-value highlight" id="stat-pct">0%</div>
+      </div>
+    </div>
+    <div class="stats-track">
+      <div class="stats-fill" id="stats-fill" style="width:0%"></div>
     </div>
   </div>
 
@@ -553,47 +710,32 @@
     if (id?.startsWith('c')) { contribute(parseInt(id.slice(1))); }
   });
 
-  /* ── Pig SVG ── */
+  /* ── Pig image ── */
   function pigSVG(id, p) {
-    const s       = 'rgba(255,255,255,0.13)';   // stroke color
-    const fb      = 'rgba(255,255,255,0.03)';   // shape fill base
-    const textClr = p > 45 ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.3)';
-    const glow    = p === 100 ? 'drop-shadow(0 0 7px rgba(16,185,129,0.85))' : '';
+    const done = p >= 100;
+    const src  = done ? 'badge.gif' : 'piggy-bank.gif';
+    const glow = done ? 'drop-shadow(0 0 14px rgba(16,185,129,0.9))' : '';
     return `
-    <svg viewBox="0 0 110 96" width="96" height="84" style="display:block;filter:${glow}">
-      <defs>
-        <clipPath id="pc${id}">
-          <ellipse cx="46" cy="60" rx="34" ry="26"/>
-          <circle  cx="78" cy="44" r="16"/>
-        </clipPath>
-      </defs>
-      <!-- Liquid fill — starts empty, JS animates to actual level -->
-      <g clip-path="url(#pc${id})">
-        <rect class="pig-liquid" data-pct="${p}"
-              x="0" y="0" width="110" height="96"
-              style="clip-path:inset(100% 0 0 0)"
-              fill="rgba(16,185,129,0.48)"/>
-      </g>
-      <!-- Outlines drawn on top of fill -->
-      <ellipse cx="46" cy="60" rx="34" ry="26" fill="${fb}" stroke="${s}" stroke-width="1.5"/>
-      <circle  cx="78" cy="44" r="16"          fill="${fb}" stroke="${s}" stroke-width="1.5"/>
-      <ellipse cx="84" cy="31" rx="6"  ry="4"  fill="${fb}" stroke="${s}" stroke-width="1.5"/>
-      <ellipse cx="91" cy="48" rx="7"  ry="5"  fill="${fb}" stroke="${s}" stroke-width="1.5"/>
-      <circle  cx="88" cy="47" r="1.4" fill="rgba(255,255,255,0.2)"/>
-      <circle  cx="94" cy="47" r="1.4" fill="rgba(255,255,255,0.2)"/>
-      <circle  cx="75" cy="39" r="2"   fill="rgba(255,255,255,0.45)"/>
-      <rect x="39" y="31" width="13" height="3.5" rx="1.8" fill="rgba(255,255,255,0.2)"/>
-      <path d="M 12 54 Q 2 48 4 58 Q 6 68 0 65"
-            fill="none" stroke="${s}" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="22" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
-      <rect x="35" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
-      <rect x="49" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
-      <rect x="62" y="81" width="9" height="11" rx="3" fill="${fb}" stroke="${s}" stroke-width="1.3"/>
-      <!-- % label inside body -->
-      <text x="46" y="64" text-anchor="middle" dominant-baseline="middle"
-            font-family="Inter,sans-serif" font-size="11" font-weight="700"
-            fill="${textClr}">${p}%</text>
-    </svg>`;
+    <div class="pig-img-wrap" style="filter:${glow}">
+      <img src="${src}" alt="piggy bank" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;">
+    </div>`;
+  }
+
+/* ── Stats ── */
+  function updateStats(goals) {
+    const bar = document.getElementById('stats-bar');
+    if (!goals.length) { bar.classList.remove('visible'); return; }
+
+    const totalSaved  = goals.reduce((sum, g) => sum + g.saved, 0);
+    const totalTarget = goals.reduce((sum, g) => sum + g.target, 0);
+    const overallPct  = totalTarget > 0 ? Math.min(Math.floor((totalSaved / totalTarget) * 100), 100) : 0;
+
+    document.getElementById('stat-saved').textContent  = '$' + fmt(totalSaved);
+    document.getElementById('stat-target').textContent = '$' + fmt(totalTarget);
+    document.getElementById('stat-goals').textContent  = goals.length;
+    document.getElementById('stat-pct').textContent    = overallPct + '%';
+    document.getElementById('stats-fill').style.width  = overallPct + '%';
+    bar.classList.add('visible');
   }
 
   /* ── Render ── */
@@ -601,6 +743,7 @@
     const goals = load();
     document.getElementById('goal-count').textContent =
       goals.length === 1 ? '1 goal' : `${goals.length} goals`;
+    updateStats(goals);
 
     const list = document.getElementById('goals-list');
 
@@ -645,15 +788,6 @@
       </div>`;
     }).join('');
 
-    /* Animate pig fill after DOM paints */
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.querySelectorAll('.pig-liquid').forEach(el => {
-          const p = parseInt(el.dataset.pct);
-          el.style.clipPath = `inset(${100 - p}% 0 0 0)`;
-        });
-      });
-    });
   }
 
   render();
